@@ -201,4 +201,4 @@ exhaustive = true
 layers = ["rendering", "packaging | templates"]
 
 [tool.uv.sources]
-protsea = { path = "../protsea", editable = true }
+protsea = { git = "https://github.com/prolfqua/protsea", branch = "main" }
