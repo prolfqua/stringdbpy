@@ -46,7 +46,7 @@
 ### Install from GitHub
 
 ```bash
-git clone https://github.com/wolski/stringdbpy.git
+git clone https://github.com/prolfqua/stringdbpy.git
 cd stringdbpy
 
 # Install in editable mode with UV

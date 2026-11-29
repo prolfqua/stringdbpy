@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/wolski/stringdbpy/main/src/string_gsea/ora/enrichment_results.schema.json",
+  "$id": "https://raw.githubusercontent.com/prolfqua/stringdbpy/main/src/string_gsea/ora/enrichment_results.schema.json",
   "title": "STRING-GSEA ORA enrichment results",
   "description": "The persisted enrichment_results.json document written for one STRING-DB ORA run.",
   "type": "array",
