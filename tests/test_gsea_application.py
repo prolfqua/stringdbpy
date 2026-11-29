@@ -5,10 +5,11 @@ from pathlib import Path
 from typing import override
 
 import pytest
+from protsea.enrichment import GSEAResult
+from protsea.ranks import RankList
 
 from string_gsea.gsea.application import RunGSEA, RunGSEARequest
-from string_gsea.gsea.model.enrichment import GSEAResult
-from string_gsea.gsea.model.ranks import RankList, RankListCollection
+from string_gsea.gsea.model.ranks import RankListCollection
 from string_gsea.gsea.model.session import (
     CompletedJob,
     DownloadedJob,

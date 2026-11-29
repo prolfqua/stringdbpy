@@ -6,21 +6,25 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from protsea.enrichment import CategoryGSEA, GSEAResult, MultiCategoryGSEA, TermGSEA
+from protsea.json_boundary import InvalidModelDocument
+from protsea.ranks import GenePool, RankList
 
 from string_gsea.gsea.model.enrichment import (
-    CategoryGSEA,
-    GSEAResult,
-    MultiCategoryGSEA,
     RunMetadata,
-    TermGSEA,
     parse_gsea_results,
     parse_gsea_tsv,
     parse_gsea_tsv_dir,
     parse_gsea_tsv_from_string,
     parse_rank_file,
+    to_polars_long,
 )
-from string_gsea.gsea.model.json_boundary import InvalidModelDocument
-from string_gsea.gsea.model.ranks import GenePool, RankList, RankListCollection
+from string_gsea.gsea.model.ranks import (
+    RankListCollection,
+    rank_list_from_polars,
+    sample_identifiers,
+    to_rnk_string,
+)
 
 
 def test_native_clusterprofiler_json_round_trip(tmp_path: Path) -> None:
@@ -248,7 +252,7 @@ def test_mapping_efficiency(gsea_result: GSEAResult) -> None:
 
 
 def test_to_polars_long_columns(gsea_result: GSEAResult) -> None:
-    df = gsea_result.to_polars_long()
+    df = to_polars_long(gsea_result)
     expected_cols = {
         "contrast",
         "category",
@@ -272,7 +276,7 @@ def test_to_polars_long_columns(gsea_result: GSEAResult) -> None:
 
 
 def test_to_polars_long_row_count(gsea_result: GSEAResult) -> None:
-    df = gsea_result.to_polars_long()
+    df = to_polars_long(gsea_result)
     # Row count should equal total number of terms across all contrasts/categories
     total_terms = sum(
         len(cat.terms) for mc in gsea_result.data.values() for cat in mc.categories.values()
@@ -282,7 +286,7 @@ def test_to_polars_long_row_count(gsea_result: GSEAResult) -> None:
 
 def test_to_polars_long_values(gsea_result: GSEAResult) -> None:
     """Spot-check a known term's values in the long DataFrame."""
-    df = gsea_result.to_polars_long()
+    df = to_polars_long(gsea_result)
     # Filter for a known term from the first contrast
     # Use the pUbT12 contrast (not pUbT12T14) where we know exact values
     contrast = next(c for c in gsea_result.contrast_names if "pUbT12_" in c)
@@ -400,7 +404,7 @@ def test_no_enrichment_contrast_round_trip(single_contrast_tsv: Path, tmp_path: 
 
 def test_rank_list_to_rnk_string() -> None:
     rl = RankList(contrast="c", entries={"GENE1": 1.5, "GENE2": -0.3})
-    text = rl.to_rnk_string()
+    text = to_rnk_string(rl)
     lines = text.strip().split("\n")
     assert len(lines) == 2
     assert lines[0] == "GENE1\t1.5"
@@ -410,20 +414,20 @@ def test_rank_list_to_rnk_string() -> None:
 def test_rank_list_sample_identifiers() -> None:
     entries = {f"G{i}": float(i) for i in range(20)}
     rl = RankList(contrast="c", entries=entries)
-    sampled = rl.sample_identifiers(5)
+    sampled = sample_identifiers(rl, 5)
     assert len(sampled) == 5
     assert all(s in entries for s in sampled)
 
 
 def test_rank_list_sample_identifiers_fewer_than_nr() -> None:
     rl = RankList(contrast="c", entries={"G1": 1.0, "G2": 2.0})
-    sampled = rl.sample_identifiers(10)
+    sampled = sample_identifiers(rl, 10)
     assert len(sampled) == 2
 
 
 def test_rank_list_from_polars() -> None:
     df = pl.DataFrame({"id": ["GENE1", "GENE2"], "statistic": [1.5, -0.3]})
-    rl = RankList.from_polars(df, contrast="test")
+    rl = rank_list_from_polars(df, contrast="test")
     assert rl.contrast == "test"
     assert rl.entries == {"GENE1": 1.5, "GENE2": -0.3}
 
@@ -566,7 +570,7 @@ def test_gsea_result_with_metadata_round_trip(single_contrast_tsv: Path) -> None
     )
 
     gsea_result = parse_gsea_results(rank_lists, tsv_content, metadata=meta)
-    assert gsea_result.metadata == meta
+    assert gsea_result.metadata == meta.to_dict()
 
     # JSON round-trip
     with tempfile.TemporaryDirectory() as tmp:
@@ -575,6 +579,4 @@ def test_gsea_result_with_metadata_round_trip(single_contrast_tsv: Path) -> None
         restored = GSEAResult.from_json(json_path)
 
     assert restored.metadata is not None
-    assert restored.metadata.workunit_id == "WU789"
-    assert restored.metadata.species == 9606
-    assert restored.metadata.fdr == 0.25
+    assert RunMetadata.from_dict(restored.metadata) == meta

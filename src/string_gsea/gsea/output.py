@@ -6,9 +6,9 @@ import shutil
 from pathlib import Path
 
 from loguru import logger
+from protsea.enrichment import GSEAResult
 
-from string_gsea.gsea.model.enrichment import GSEAResult
-from string_gsea.gsea.model.ranks import RankListCollection
+from string_gsea.gsea.model.ranks import RankListCollection, to_rnk_string
 from string_gsea.gsea.model.session import DownloadedJob, GSEAArtifacts, GSEASession
 from string_gsea.gsea.result_processing import write_gsea_xlsx
 from string_gsea.gsea.session_yaml import SessionYaml
@@ -49,7 +49,7 @@ class GSEAOutputWriter:
         directory.mkdir(parents=True, exist_ok=True)
         for rank_list in ranks:
             path = directory / f"{rank_list.contrast}.rnk"
-            path.write_text(rank_list.to_rnk_string())
+            path.write_text(to_rnk_string(rank_list))
             logger.info("Wrote rank file: {}", path)
 
     @staticmethod

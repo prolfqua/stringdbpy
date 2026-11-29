@@ -14,6 +14,7 @@ from types import MappingProxyType
 from typing import Protocol
 
 import polars as pl
+from protsea.ranks import RankList
 
 from string_gsea.gsea.dea_artifact import (
     ESTIMATE_TYPE_COLUMN,
@@ -23,7 +24,7 @@ from string_gsea.gsea.dea_artifact import (
     is_dea_artifact,
     read_dea_artifact,
 )
-from string_gsea.gsea.model.ranks import RankList, RankListCollection
+from string_gsea.gsea.model.ranks import RankListCollection, rank_list_from_polars
 
 
 class AnalysisName(StrEnum):
@@ -298,7 +299,7 @@ def _ranks_by_contrast(dataframe: pl.DataFrame) -> list[RankList]:
         rank_dataframe = dataframe.filter(pl.col("contrast") == contrast).select(
             pl.col(identifier).alias("id"), pl.col("statistic")
         )
-        rank_lists.append(RankList.from_polars(rank_dataframe, contrast=str(contrast)))
+        rank_lists.append(rank_list_from_polars(rank_dataframe, contrast=str(contrast)))
     return rank_lists
 
 
@@ -321,5 +322,5 @@ def _ranks_from_artifact(artifact: DeaArtifact, rows: pl.DataFrame) -> list[Rank
     rank_lists: list[RankList] = []
     for contrast in averaged.get_column("contrast").unique().sort().to_list():
         entries = averaged.filter(pl.col("contrast") == contrast).select("id", "score")
-        rank_lists.append(RankList.from_polars(entries, contrast=str(contrast)))
+        rank_lists.append(rank_list_from_polars(entries, contrast=str(contrast)))
     return rank_lists

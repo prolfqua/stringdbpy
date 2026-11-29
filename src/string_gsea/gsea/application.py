@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from string_gsea.gsea.model.enrichment import RunMetadata, parse_gsea_results
-from string_gsea.gsea.model.ranks import RankListCollection
+from string_gsea.gsea.model.ranks import RankListCollection, to_rnk_string
 from string_gsea.gsea.model.session import GSEAArtifacts, GSEASession, SessionSettings
 from string_gsea.gsea.output import GSEAOutputWriter
 from string_gsea.gsea.ports import GSEAGateway
@@ -51,7 +51,7 @@ class RunGSEA:
         for rank_list in request.ranks:
             key = analysis, rank_list.contrast
             session.job_ids[key] = self._gateway.submit_ranks(
-                rank_list.to_rnk_string(), request.species
+                to_rnk_string(rank_list), request.species
             )
         for key, job_id in session.job_ids.items():
             session.completed_jobs[key] = self._gateway.wait(job_id)

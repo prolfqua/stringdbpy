@@ -25,6 +25,7 @@ dependencies = [
     "numpy>=2.5.3",
     "pandas>=3.0.5",
     "polars",
+    "protsea>=0.1.0",
     "pyexcelerate",
     "pyyaml",
     "requests",
@@ -176,7 +177,7 @@ name = "GSEA model enrichment depends on independent rank and session values"
 type = "layers"
 containers = ["string_gsea.gsea.model"]
 exhaustive = true
-layers = ["enrichment", "ranks | session", "json_boundary"]
+layers = ["enrichment", "ranks | session"]
 
 [[tool.importlinter.contracts]]
 name = "ORA application depends on independent ports and output"
@@ -198,3 +199,6 @@ type = "layers"
 containers = ["string_gsea.workflow"]
 exhaustive = true
 layers = ["rendering", "packaging | templates"]
+
+[tool.uv.sources]
+protsea = { path = "../protsea", editable = true }

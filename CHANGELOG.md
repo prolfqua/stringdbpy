@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The GSEA document model (`GSEAResult` and its parts, with `to_dict`/`from_dict` and `to_json`/`from_json`) now comes from the protsea package. `GSEAResult.metadata` is plain JSON: rebuild the run parameters with `RunMetadata.from_dict(result.metadata)`. `to_polars_long(result)`, `to_rnk_string(rank_list)`, `sample_identifiers(rank_list)` and `rank_list_from_polars(df, contrast=...)` are functions in `string_gsea.gsea.model`.
 - The companion R package is now protseaR (`prolfqua/protseaR`); reports render through `protseaR::render_gsea_reports()`, the Docker image builds protseaR from the `protseaR` build context, and a local checkout is expected at `../protseaR`. The name protsea now belongs to the Python package for the shared GSEA format.
 
 ## 0.1.5

@@ -3,12 +3,13 @@
 from pathlib import Path
 
 import pytest
+from protsea.ranks import RankList
 
 from string_gsea import config_cli, gsea_cli, ora_cli
 from string_gsea.configuration import GSEAConfig
 from string_gsea.gsea.application import RunGSEARequest
 from string_gsea.gsea.input import RankSourceRequest
-from string_gsea.gsea.model.ranks import RankList, RankListCollection
+from string_gsea.gsea.model.ranks import RankListCollection
 from string_gsea.gsea.model.session import GSEAArtifacts, SessionSettings
 from string_gsea.ora.application import RunORARequest
 from string_gsea.ora.model import ORAArtifacts

@@ -4,9 +4,10 @@ from pathlib import Path
 
 import polars as pl
 from loguru import logger
+from protsea.enrichment import GSEAResult
 from pyexcelerate import Workbook
 
-from string_gsea.gsea.model.enrichment import GSEAResult
+from string_gsea.gsea.model.enrichment import to_polars_long
 
 
 def _write_xlsx(dataframes: dict[str, pl.DataFrame], filename: Path) -> None:
@@ -52,7 +53,7 @@ def _merge_pivoted_dfs(pivot_dict: dict[str, pl.DataFrame]) -> pl.DataFrame:
 
 def write_gsea_xlsx(gsea_result: GSEAResult, workunit_id: str, out_dir: Path) -> None:
     """Write long, pivoted, and merged XLSX reports from a GSEAResult."""
-    combined_df = gsea_result.to_polars_long()
+    combined_df = to_polars_long(gsea_result)
 
     # Long format
     _write_xlsx(

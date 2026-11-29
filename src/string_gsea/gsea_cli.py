@@ -9,6 +9,7 @@ from cyclopts import App
 from string_gsea.configuration import get_configuration
 from string_gsea.gsea.application import RunGSEA, RunGSEARequest
 from string_gsea.gsea.input import AnalysisName, RankSourceRequest, select_rank_source
+from string_gsea.gsea.model.ranks import sample_identifiers
 from string_gsea.gsea.model.session import SessionSettings
 from string_gsea.gsea.output import GSEAOutputWriter
 from string_gsea.stringdb_adapters import RequestsStringDB
@@ -54,7 +55,7 @@ def string_gsea_run(
     species = OrderedSpeciesResolver(
         (
             FastaArchiveResolver(archive, LocalTaxonomy()),
-            IdentifierSpeciesResolver(ranks.first().sample_identifiers(), gateway),
+            IdentifierSpeciesResolver(sample_identifiers(ranks.first()), gateway),
         )
     ).resolve()
     RunGSEA(gateway, GSEAOutputWriter()).execute(
