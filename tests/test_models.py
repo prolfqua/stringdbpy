@@ -24,7 +24,7 @@ from string_gsea.gsea.model.ranks import GenePool, RankList, RankListCollection
 
 
 def test_native_clusterprofiler_json_round_trip(tmp_path: Path) -> None:
-    """Fixture produced by protsea from clusterProfiler::GSEA with exponent 1.5."""
+    """Fixture produced by protseaR from clusterProfiler::GSEA with exponent 1.5."""
     source = Path(__file__).parent / "data" / "compatibility" / "native_gsea.json"
     original = json.loads(source.read_text())
     result = GSEAResult.from_json(source)

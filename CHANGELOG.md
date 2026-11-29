@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The companion R package is now protseaR (`prolfqua/protseaR`); reports render through `protseaR::render_gsea_reports()`, the Docker image builds protseaR from the `protseaR` build context, and a local checkout is expected at `../protseaR`. The name protsea now belongs to the Python package for the shared GSEA format.
+
 ## 0.1.5
 
 - Analyses from prolfquapp 2.11.0 rank again. 2.11.0 stores each contrast in the `AnnData.h5ad` as a `varm` data frame carrying its own column names and drops `uns["prolfquapp"]["varm_columns"]`, so every GSEA run on a current DEA result failed with `Missing varm_columns[...]`. Both layouts are now read: the 2.11.0 data frames, and the 2.10.x matrices named in `uns`.

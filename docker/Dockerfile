@@ -2,7 +2,7 @@
 # Mixed Python 3.13 + R 4.5 + Quarto + Snakemake
 # Multi-arch: linux/amd64, linux/arm64
 #
-# Build:  docker buildx build --build-context protsea=../protsea -f docker/Dockerfile -t string-gsea:local --load .
+# Build:  docker buildx build --build-context protseaR=../protseaR -f docker/Dockerfile -t string-gsea:local --load .
 # Run:    docker run --rm -v $(pwd)/tests:/work \
 #           -v ~/.config/string_gsea:/root/.config/string_gsea:ro \
 #           string-gsea:local --cores 1
@@ -51,33 +51,33 @@ assert installed == source, f'installed {installed}, sources say {source}'" \
 ENV PATH="/opt/venv/bin:$PATH"
 
 # ── FGCZ Quarto template — pinned, as prolfquapp pins it in its DESCRIPTION.
-#    protsea Imports it, and fgcz_render() stages the theme from here at
+#    protseaR Imports it, and fgcz_render() stages the theme from here at
 #    render time, so the styling of a report is fixed by this commit.  ──
 ARG FGCZ_QUARTO_TEMPLATE_REF=dbeb852bc14f4374d59ff8b94350faf84f4513e1
 RUN R -e "remotes::install_github('fgcz/fgczQuartoTemplate', ref='${FGCZ_QUARTO_TEMPLATE_REF}', dependencies=TRUE, upgrade='never')" \
     && Rscript -e "stopifnot(requireNamespace('fgczQuartoTemplate', quietly=TRUE))"
 
-# ── protsea R package — built WITH its compact native round-trip vignette.
+# ── protseaR R package — built WITH its compact native round-trip vignette.
 #    STRING's parameterized runtime reports are package templates and are not
 #    executed while building package documentation.  ──
-COPY --from=protsea / /tmp/protsea
+COPY --from=protseaR / /tmp/protseaR
 RUN cd /tmp \
-    && R CMD build protsea \
-    && R CMD INSTALL protsea_*.tar.gz \
-    && inst=$(Rscript -e "cat(find.package('protsea'))") \
+    && R CMD build protseaR \
+    && R CMD INSTALL protseaR_*.tar.gz \
+    && inst=$(Rscript -e "cat(find.package('protseaR'))") \
     && for template in GSEA_report.qmd index.qmd; do \
          test -f "$inst/templates/$template" || { echo "missing runtime template: $template"; exit 1; }; \
        done \
     && test -f "$inst/doc/GSEA_roundtrip.html" \
-    && rm -rf /tmp/protsea /tmp/protsea_*.tar.gz
+    && rm -rf /tmp/protseaR /tmp/protseaR_*.tar.gz
 
 # ── Shipped-state check. The render step crosses from Python into R, so the
 #    two halves have to agree in the image: a stale Python layer or a missing R
 #    export is a broken image, not a broken run. The template listing is printed so
 #    a build log always records what the image ships.  ──
 RUN python -c "import importlib.metadata as meta; print('string-gsea', meta.version('string-gsea'))" \
-    && Rscript -e "stopifnot('render_gsea_reports' %in% getNamespaceExports('protsea'))" \
-    && ls -1 "$(Rscript -e "cat(find.package('protsea'))")/templates"
+    && Rscript -e "stopifnot('render_gsea_reports' %in% getNamespaceExports('protseaR'))" \
+    && ls -1 "$(Rscript -e "cat(find.package('protseaR'))")/templates"
 
 WORKDIR /work
 ENTRYPOINT ["string_gsea_workflow"]

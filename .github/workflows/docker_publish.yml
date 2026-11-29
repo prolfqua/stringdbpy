@@ -45,7 +45,7 @@ jobs:
           context: .
           file: docker/Dockerfile
           build-contexts: |
-            protsea=https://github.com/prolfqua/protsea.git#main
+            protseaR=https://github.com/prolfqua/protseaR.git#main
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
