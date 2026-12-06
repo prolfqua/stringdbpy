@@ -17,10 +17,12 @@ from string_gsea.gsea.input import (
 )
 
 
-def test_analysis_policies_apply_composed_filters() -> None:
+@pytest.mark.parametrize("model_column", ["model_name", "modelName"])
+def test_analysis_policies_apply_composed_filters(model_column: str) -> None:
+    # prolfqua 1.11.0 writes `model_name`; sheets written before it carry `modelName`.
     dataframe = pl.DataFrame(
         {
-            "modelName": ["observed", "imputed", "observed"],
+            model_column: ["observed", "imputed", "observed"],
             "nrPeptides": [1, 2, 2],
         }
     )
@@ -29,6 +31,13 @@ def test_analysis_policies_apply_composed_filters() -> None:
     assert ANALYSIS_POLICIES[AnalysisName.PEP_1_NO_IMPUTED].apply(dataframe).height == 2
     assert ANALYSIS_POLICIES[AnalysisName.PEP_2].apply(dataframe).height == 2
     assert ANALYSIS_POLICIES[AnalysisName.PEP_2_NO_IMPUTED].apply(dataframe).height == 1
+
+
+def test_no_imputed_needs_a_model_name_or_estimate_type() -> None:
+    dataframe = pl.DataFrame({"nrPeptides": [1, 2]})
+
+    with pytest.raises(ValueError, match="model_name"):
+        ANALYSIS_POLICIES[AnalysisName.PEP_1_NO_IMPUTED].apply(dataframe)
 
 
 def test_xlsx_no_imputed_reads_estimate_type_over_the_facade_name() -> None:

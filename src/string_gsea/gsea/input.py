@@ -44,6 +44,12 @@ class RankFilter(Protocol):
         ...
 
 
+# Model-name column of the XLSX sheet: prolfqua 1.11.0 renamed `modelName` to
+# `model_name`. Both names are read because results already published cannot be
+# rewritten.
+MODEL_NAME_COLUMNS = ("model_name", "modelName")
+
+
 @dataclass(frozen=True, slots=True)
 class ExcludeImputedModel:
     """Remove the rows an XLSX sheet marks as imputed.
@@ -55,12 +61,18 @@ class ExcludeImputedModel:
     only from that label.
     """
 
-    column: str = "modelName"
+    columns: tuple[str, ...] = MODEL_NAME_COLUMNS
 
     def apply(self, dataframe: pl.DataFrame) -> pl.DataFrame:
         if ESTIMATE_TYPE_COLUMN in dataframe.columns:
             return KeepObservedEstimates().apply(dataframe)
-        return dataframe.filter(~pl.col(self.column).str.contains("(?i)imput"))
+        column = next((name for name in self.columns if name in dataframe.columns), None)
+        if column is None:
+            raise ValueError(
+                f"Cannot exclude imputed estimates: the sheet carries none of "
+                f"{list(self.columns)} or {ESTIMATE_TYPE_COLUMN!r}"
+            )
+        return dataframe.filter(~pl.col(column).str.contains("(?i)imput"))
 
 
 @dataclass(frozen=True, slots=True)
