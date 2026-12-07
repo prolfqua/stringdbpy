@@ -25,7 +25,7 @@ dependencies = [
     "numpy>=2.5.3",
     "pandas>=3.0.5",
     "polars",
-    "protsea>=0.1.0",
+    "protsea @ git+https://github.com/prolfqua/protsea@v0.1.0",
     "pyexcelerate",
     "pyyaml",
     "requests",
@@ -199,6 +199,3 @@ type = "layers"
 containers = ["string_gsea.workflow"]
 exhaustive = true
 layers = ["rendering", "packaging | templates"]
-
-[tool.uv.sources]
-protsea = { git = "https://github.com/prolfqua/protsea", branch = "main" }
