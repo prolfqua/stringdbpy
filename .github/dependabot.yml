@@ -13,8 +13,8 @@ updates:
       prefix: "ci"
       include: "scope"
 
-  # Python dependencies
-  - package-ecosystem: "pip"
+  # Python dependencies (uv ecosystem keeps uv.lock in step with pyproject.toml)
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
