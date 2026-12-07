@@ -23,7 +23,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/wolski/string-gsea
+          images: ghcr.io/prolfqua/string-gsea
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

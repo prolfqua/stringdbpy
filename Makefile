@@ -5,7 +5,7 @@ SDIST = $(firstword $(wildcard dist/*.tar.gz))
 PROTSEA_CONTEXT ?= ../protseaR
 
 DOCKER_IMAGE_LOCAL := string-gsea:local
-DOCKER_IMAGE_REMOTE := ghcr.io/wolski/string-gsea:latest
+DOCKER_IMAGE_REMOTE := ghcr.io/prolfqua/string-gsea:latest
 
 .DEFAULT_GOAL := help
 .PHONY: help sync format format-check lint typecheck deps test build build-artifacts check clean \
