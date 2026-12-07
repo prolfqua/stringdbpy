@@ -2,7 +2,7 @@
 # Mixed Python 3.13 + R 4.5 + Quarto + Snakemake
 # Multi-arch: linux/amd64, linux/arm64
 #
-# Build:  docker buildx build --build-context protseaR=../protseaR -f docker/Dockerfile -t string-gsea:local --load .
+# Build:  docker buildx build --build-context protsear=../protseaR -f docker/Dockerfile -t string-gsea:local --load .
 # Run:    docker run --rm -v $(pwd)/tests:/work \
 #           -v ~/.config/string_gsea:/root/.config/string_gsea:ro \
 #           string-gsea:local --cores 1
@@ -60,7 +60,7 @@ RUN R -e "remotes::install_github('fgcz/fgczQuartoTemplate', ref='${FGCZ_QUARTO_
 # ── protseaR R package — built WITH its compact native round-trip vignette.
 #    STRING's parameterized runtime reports are package templates and are not
 #    executed while building package documentation.  ──
-COPY --from=protseaR / /tmp/protseaR
+COPY --from=protsear / /tmp/protseaR
 RUN cd /tmp \
     && R CMD build protseaR \
     && R CMD INSTALL protseaR_*.tar.gz \
