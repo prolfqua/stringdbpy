@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.6
 
+- Analyses from prolfquapp 2.12.0 and later rank again. 2.12.0 renamed the `contrast_configuration` role `subject_id` to `feature_id` without raising `schema_version`, so every GSEA run on a current DEA result failed with `Expected a string for subject_id`. The reader maps old role names to current ones, so artifacts written before 2.12.0 still read.
 - string-gsea now installs from a git URL or a built wheel without extra steps: it depends on protsea from `git+https://github.com/prolfqua/protsea@v0.1.0`. protsea is not on PyPI, and the bare `protsea>=0.1.0` requirement left every install outside this checkout unresolvable.
 - The Docker image builds again. Its protseaR build context is now named `protsear`: buildx rejects upper-case context names, so `make docker-build` and the image publish both stopped before the first layer.
 - The Docker image is published as `ghcr.io/prolfqua/string-gsea`, next to the repository. The workflow token could not push to `ghcr.io/wolski/string-gsea` after the repository moved to the prolfqua organisation; images up to 0.1.5 remain there.

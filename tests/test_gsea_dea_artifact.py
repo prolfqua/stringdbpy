@@ -17,7 +17,7 @@ from numpy.typing import NDArray
 from string_gsea.gsea.dea_artifact import ContrastRoles, read_dea_artifact
 
 LM_ROLES: dict[str, object] = {
-    "subject_id": "protein_Id",
+    "feature_id": "protein_Id",
     "contrast_col": "contrast",
     "effect_col": "diff",
     "score_col": "statistic",
@@ -202,18 +202,28 @@ def test_roles_read_values_however_hdf5_boxed_them() -> None:
         {
             "contrast_configuration": {
                 **LM_ROLES,
-                "subject_id": np.array(["protein_Id"]),
+                "feature_id": np.array(["protein_Id"]),
                 "contrast_col": b"contrast",
                 "significance_directional": np.array([True]),
             }
         }
     )
 
-    assert roles.subject_id == "protein_Id"
+    assert roles.feature_id == "protein_Id"
     assert roles.contrast_col == "contrast"
     assert roles.directional
 
 
+def test_roles_written_before_prolfquapp_2_12_name_the_feature_id_subject_id() -> None:
+    legacy = {
+        "subject_id" if key == "feature_id" else key: value for key, value in LM_ROLES.items()
+    }
+
+    roles = ContrastRoles.from_metadata({"contrast_configuration": legacy})
+
+    assert roles.feature_id == "protein_Id"
+
+
 def test_a_role_that_is_not_text_is_refused() -> None:
-    with pytest.raises(ValueError, match="Expected a string for subject_id"):
-        ContrastRoles.from_metadata({"contrast_configuration": {**LM_ROLES, "subject_id": 42}})
+    with pytest.raises(ValueError, match="Expected a string for feature_id"):
+        ContrastRoles.from_metadata({"contrast_configuration": {**LM_ROLES, "feature_id": 42}})

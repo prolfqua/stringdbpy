@@ -52,6 +52,11 @@ PEPTIDE_COUNT_COLUMNS = ("nrPeptides", "nr_peptides")
 _PROLFQUAPP_UNS = "prolfquapp"
 _DEA_ARTIFACT_TYPE = "dea_results"
 
+# Role keys prolfquapp renamed in `contrast_configuration`, old name to current.
+# 2.12.0 renamed `subject_id` to `feature_id` without raising `schema_version`,
+# and artifacts already published keep the old name, so both are read.
+_RENAMED_ROLE_KEYS = {"subject_id": "feature_id"}
+
 # AnnData has no missing value for strings. R's HDF5 writer stores one as the
 # literal "NA" plus an `rhdf5-NA.OK` attribute, which `anndata` does not act
 # on, so a missing identifier arrives here as that text.
@@ -111,7 +116,7 @@ def _names(value: object, field: str) -> list[str]:
 class ContrastRoles:
     """Which column carries which contrast fact, per the artifact itself."""
 
-    subject_id: str
+    feature_id: str
     contrast_col: str
     effect_col: str
     fdr_col: str
@@ -128,8 +133,11 @@ class ContrastRoles:
                 "AnnData uns['prolfquapp'] has no contrast_configuration: "
                 "the column roles are missing, so the ranks cannot be resolved"
             )
+        configuration = {
+            _RENAMED_ROLE_KEYS.get(key, key): value for key, value in configuration.items()
+        }
         return cls(
-            subject_id=_text(configuration.get("subject_id"), "subject_id"),
+            feature_id=_text(configuration.get("feature_id"), "feature_id"),
             contrast_col=_text(configuration.get("contrast_col"), "contrast_col"),
             effect_col=_text(configuration.get("effect_col"), "effect_col"),
             fdr_col=_text(configuration.get("fdr_col"), "fdr_col"),
@@ -241,9 +249,9 @@ def _feature_table(adata: ad.AnnData, roles: ContrastRoles) -> pl.DataFrame:
     var = cast(pd.DataFrame, adata.var).reset_index(drop=False)
     frame = pl.from_pandas(var).with_columns(pl.col(pl.String).replace({_R_MISSING_STRING: None}))
     first = frame.columns[0]
-    if roles.subject_id in frame.columns:
+    if roles.feature_id in frame.columns:
         return frame.drop(first)
-    return frame.rename({first: roles.subject_id})
+    return frame.rename({first: roles.feature_id})
 
 
 def _is_contrast_key(key: str) -> bool:
